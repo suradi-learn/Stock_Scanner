@@ -33,10 +33,19 @@ fun StockCard(
     val volumeFormat = DecimalFormat("#,###")
 
     val changeColor = if (stock.changePercent >= 0) Color(0xFF1B8F3A) else Color(0xFFC62828)
-    val signalColor = when (stock.signal) {
-        "Bullish" -> Color(0xFF1B8F3A)
+    val signalText = when {
+        stock.breakout -> "Breakout"
+        stock.rsi < 30 -> "Oversold"
+        stock.rsi > 70 -> "Overbought"
+        stock.ma20 > stock.ma50 -> "Bullish"
+        else -> "Neutral"
+    }
+
+    val signalColor = when (signalText) {
+        "Breakout" -> Color(0xFF2E7D32)
         "Oversold" -> Color(0xFF1565C0)
         "Overbought" -> Color(0xFFE65100)
+        "Bullish" -> Color(0xFF1B8F3A)
         else -> Color(0xFF6D4C41)
     }
 
@@ -68,7 +77,7 @@ fun StockCard(
                 }
 
                 SignalBadge(
-                    text = stock.signal,
+                    text = signalText,
                     backgroundColor = signalColor.copy(alpha = 0.15f),
                     textColor = signalColor
                 )
@@ -100,7 +109,7 @@ fun StockCard(
                         color = Color.Gray
                     )
                     Text(
-                        text = "${if (stock.changePercent >= 0) "+" else ""}${stock.changePercent}%",
+                        text = "${if (stock.changePercent >= 0) "+" else ""}${"%.2f".format(stock.changePercent)}%",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = changeColor
@@ -116,9 +125,9 @@ fun StockCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                IndicatorItem(label = "MA20", value = stock.ma20.toString())
-                IndicatorItem(label = "MA50", value = stock.ma50.toString())
-                IndicatorItem(label = "RSI", value = stock.rsi.toString())
+                IndicatorItem(label = "MA20", value = priceFormat.format(stock.ma20))
+                IndicatorItem(label = "MA50", value = priceFormat.format(stock.ma50))
+                IndicatorItem(label = "RSI", value = "%.1f".format(stock.rsi))
             }
 
             Spacer(modifier = Modifier.height(10.dp))
